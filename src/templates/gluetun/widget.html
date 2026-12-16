@@ -1,0 +1,279 @@
+{% for error in errors %}
+<p class="color-negative size-h6 margin-bottom-5">{{ error }}</p>
+{% endfor %} {% if gluetunInfo %}
+<div data-gluetun-widget data-base="{{ gluetunInfo.browserUrl }}">
+  <div class="flex items-center justify-between gap-10">
+    <div>
+      <div class="flex items-center gap-10">
+        {% if gluetunInfo.isRunning %}
+        <span data-gluetun-status class="color-positive size-h4"
+          >● Connected</span
+        >
+        {% else %}
+        <span data-gluetun-status class="color-negative size-h4"
+          >● Stopped</span
+        >
+        {% endif %}
+      </div>
+      <ul
+        data-gluetun-ip
+        class="list-horizontal-text size-h6 color-subdue margin-top-3"
+      >
+        {% if gluetunInfo.isRunning %} {% if gluetunInfo.ipInfo.ip == '' %}
+        Fetching IP... {% else %}
+        <li>{{ gluetunInfo.ipInfo.ip }}</li>
+        {% if gluetunInfo.ipInfo.city %}
+        <li>{{ gluetunInfo.ipInfo.city }}</li>
+        {% endif %} {% if gluetunInfo.ipInfo.country %}
+        <li>{{ gluetunInfo.ipInfo.country }}</li>
+        {% endif %} {% endif %} {% endif %}
+      </ul>
+    </div>
+
+    {% if enableControlButton %}
+    <button
+      type="button"
+      data-target="{% if gluetunInfo.isRunning %}stopped{% else %}running{% endif %}"
+      style="
+        padding: 5px 12px;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--color-text-highlight);
+        cursor: pointer;
+        {% if gluetunInfo.isRunning %}
+        background-color: #C94E4E;
+        border: 3px solid #4A1414;
+        {% else %}
+        background-color: #3E8E7E;
+        border: 3px solid #123B36;
+        {% endif %}
+      "
+      onclick="
+        (async (btn) => {
+          const root = btn.closest('[data-gluetun-widget]');
+          const statusEl = root.querySelector('[data-gluetun-status]');
+          const ipEl = root.querySelector('[data-gluetun-ip]');
+          const base = root.dataset.base;
+          const target = btn.dataset.target;
+          const prevText = btn.textContent;
+
+          btn.disabled = true;
+          btn.textContent =
+            target === 'running' ? 'Starting...' : 'Stopping...';
+
+          try {
+            const res = await fetch(base + '/v1/vpn/status', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ status: target }),
+            });
+            if (!res.ok) throw new Error(res.statusText);
+
+            if (target === 'stopped') {
+              statusEl.className = 'color-negative size-h4';
+              statusEl.textContent = '● Stopped';
+              ipEl.textContent = '';
+              btn.dataset.target = 'running';
+              btn.textContent = 'Start';
+              btn.disabled = false;
+              btn.style.backgroundColor = '#3E8E7E';
+              btn.style.borderColor = '#123B36';
+              return;
+            }
+
+            statusEl.className = 'color-positive size-h4';
+            statusEl.textContent = '● Connected';
+            ipEl.textContent = 'Fetching IP...';
+            btn.dataset.target = 'stopped';
+            btn.textContent = 'Stop';
+            btn.disabled = false;
+            btn.style.backgroundColor = '#C94E4E';
+            btn.style.borderColor = '#4A1414';
+
+            for (let i = 0; i < 15; i++) {
+              await new Promise((r) => setTimeout(r, 2000));
+              const ipRes = await fetch(base + '/v1/publicip/ip');
+              if (ipRes.ok) {
+                const data = await ipRes.json();
+                if (data.public_ip) {
+                  ipEl.replaceChildren();
+                  [data.public_ip, data.city, data.country]
+                    .filter(Boolean)
+                    .forEach((v) => {
+                      const li = document.createElement('li');
+                      li.textContent = v;
+                      ipEl.appendChild(li);
+                    });
+                  return;
+                }
+              }
+            }
+            ipEl.textContent = 'IP unavailable';
+          } catch (e) {
+            btn.textContent = 'Error';
+            btn.disabled = false;
+            setTimeout(() => {
+              btn.textContent = prevText;
+            }, 2000);
+          }
+        })(this)
+      "
+    >
+      {% if gluetunInfo.isRunning %}Stop{% else %}Start{% endif %}
+    </button>
+    {% endif %}
+  </div>
+
+  {% if enableCountrySelection and gluetunInfo.serverCountries %}
+  <details class="details margin-top-15" data-gluetun-countries>
+    <summary class="summary size-h5 color-base" data-gluetun-summary>
+      Countries: {% if gluetunInfo.selectedCountries %} {{
+      gluetunInfo.selectedCountries | join(', ') }} {% else %} Any {% endif %}
+    </summary>
+
+    <div class="margin-top-10">
+      <div
+        style="
+          max-height: 16rem;
+          overflow-y: auto;
+          border: 1px solid var(--color-separator);
+          border-radius: var(--border-radius);
+          padding: 6px 8px;
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+        "
+      >
+        {% for country in gluetunInfo.serverCountries %}
+        <label class="flex items-center gap-7 size-h5" style="cursor: pointer">
+          <input
+            type="checkbox"
+            value="{{ country }}"
+            {%
+            if
+            country
+            in
+            gluetunInfo.selectedCountries
+            %}checked{%
+            endif
+            %}
+          />
+          <span>{{ country }}</span>
+        </label>
+        {% endfor %}
+      </div>
+
+      <div class="flex justify-end margin-top-10">
+        <button
+          type="button"
+          style="
+            padding: 4px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--color-separator);
+            background: transparent;
+            color: var(--color-text-highlight);
+            cursor: pointer;
+          "
+          onclick="
+            (async (btn) => {
+              const root = btn.closest('[data-gluetun-widget]');
+              const details = root.querySelector('[data-gluetun-countries]');
+              const summary = root.querySelector('[data-gluetun-summary]');
+              const ipEl = root.querySelector('[data-gluetun-ip]');
+              const base = root.dataset.base;
+              const countries = Array.from(
+                details.querySelectorAll('input[type=checkbox]:checked'),
+              ).map((cb) => cb.value);
+
+              const prevText = btn.textContent;
+              btn.disabled = true;
+              btn.textContent = 'Applying...';
+
+              try {
+                const res = await fetch(base + '/v1/vpn/settings', {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    provider: { server_selection: { countries } },
+                  }),
+                });
+                if (!res.ok) throw new Error(res.statusText);
+
+                summary.textContent =
+                  'Countries: ' +
+                  (countries.length ? countries.join(', ') : 'Any');
+                details.open = false;
+                btn.textContent = prevText;
+                btn.disabled = false;
+
+                ipEl.textContent = 'Reconnecting...';
+                for (let i = 0; i < 15; i++) {
+                  await new Promise((r) => setTimeout(r, 2000));
+                  const ipRes = await fetch(base + '/v1/publicip/ip');
+                  if (ipRes.ok) {
+                    const data = await ipRes.json();
+                    if (data.public_ip) {
+                      ipEl.replaceChildren();
+                      [data.public_ip, data.city, data.country]
+                        .filter(Boolean)
+                        .forEach((v) => {
+                          const li = document.createElement('li');
+                          li.textContent = v;
+                          ipEl.appendChild(li);
+                        });
+                      return;
+                    }
+                  }
+                }
+                ipEl.textContent = 'IP unavailable';
+              } catch (e) {
+                btn.textContent = 'Error';
+                btn.disabled = false;
+                setTimeout(() => {
+                  btn.textContent = prevText;
+                }, 2000);
+              }
+            })(this)
+          "
+        >
+          Apply
+        </button>
+      </div>
+    </div>
+  </details>
+  {% endif %} {% if gluetunInfo.isRunning and gluetunInfo.ipInfo.ip == '' %}
+  <img
+    src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+    style="display: none"
+    onload="
+      (async (img) => {
+        const root = img.closest('[data-gluetun-widget]');
+        const ipEl = root.querySelector('[data-gluetun-ip]');
+        const base = root.dataset.base;
+        for (let i = 0; i < 15; i++) {
+          await new Promise((r) => setTimeout(r, 2000));
+          try {
+            const res = await fetch(base + '/v1/publicip/ip');
+            if (res.ok) {
+              const data = await res.json();
+              if (data.public_ip) {
+                ipEl.replaceChildren();
+                [data.public_ip, data.city, data.country]
+                  .filter(Boolean)
+                  .forEach((v) => {
+                    const li = document.createElement('li');
+                    li.textContent = v;
+                    ipEl.appendChild(li);
+                  });
+                return;
+              }
+            }
+          } catch (e) {}
+        }
+        ipEl.textContent = 'IP unavailable';
+      })(this)
+    "
+  />
+  {% endif %}
+</div>
+{% endif %}

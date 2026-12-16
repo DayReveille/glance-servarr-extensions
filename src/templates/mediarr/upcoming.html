@@ -1,0 +1,105 @@
+{% for error in errors %}
+<p class="color-negative size-h6 margin-bottom-5">{{ error }}</p>
+{% endfor %} {% if not items %} {% if not errors %}
+<p class="size-h6 color-subdue">
+  No upcoming releases in the next {{ days }} days.
+</p>
+{% endif %} {% else %}
+<ul
+  class="list list-gap-10 list-with-separator"
+  style="max-height: {{ widget_height }}rem; overflow-y: auto"
+>
+  {% for item in items %}
+  <li
+    class="flex items-center gap-10 thumbnail-parent rounded"
+    style="
+      padding: 6px 8px;
+      {% if item.source == 'sonarr' %}
+        background-color: rgba(53, 197, 244, 0.08);
+        border-left: 3px solid rgba(53, 197, 244, 0.65);
+      {% elif item.source == 'radarr' %}
+        background-color: rgba(255, 194, 48, 0.08);
+        border-left: 3px solid rgba(255, 194, 48, 0.65);
+      {% endif %}
+    "
+  >
+    <div
+      class="thumbnail-container shrink-0"
+      style="width: 40px; aspect-ratio: 2/3; overflow: hidden"
+    >
+      {% if item.poster %}
+      <img
+        src="{{ item.poster }}"
+        alt=""
+        class="thumbnail"
+        style="width: 100%; height: 100%"
+        loading="lazy"
+      />
+      {% endif %}
+    </div>
+
+    <div class="min-width-0 flex-1">
+      <div class="color-highlight">{{ item.title }}</div>
+      <ul class="list-horizontal-text size-h6 color-base margin-top-3">
+        {% for sub in item.subs %}
+        <li>{{ sub }}</li>
+        {% endfor %}
+      </ul>
+      <div
+        class="color-subdue"
+        data-popover-type="html"
+        data-popover-position="above"
+        data-popover-show-delay="400"
+      >
+        <div data-popover-html>
+          <div style="margin: 5px; max-width: 28rem">
+            <strong class="size-h4 color-primary">{{ item.title }}</strong>
+            <div class="size-h5 color-subdue">
+              <ul
+                class="list-horizontal-text size-h6 color-subdue margin-top-3"
+              >
+                {% for sub in item.subs %}
+                <li>{{ sub }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+            <div class="size-h5 color-subdue" data-ts="{{ item.ts }}">
+              <img
+                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                style="display: none"
+                onload="
+                  const p = this.parentElement;
+                  p.textContent = new Date(p.dataset.ts * 1000).toLocaleString(
+                    undefined,
+                    { dateStyle: 'medium', timeStyle: 'short' },
+                  );
+                "
+              />
+            </div>
+            <p
+              class="margin-top-10 size-h5"
+              style="max-height: 15rem; overflow-y: auto"
+            >
+              {{ item.overview }}
+            </p>
+            {% if item.genres %}
+            <ul class="attachments margin-top-10">
+              {% for genre in item.genres %}
+              <li>{{ genre }}</li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </div>
+        </div>
+        More Info...
+      </div>
+    </div>
+
+    <div
+      class="size-h6 color-subdue shrink-0"
+      data-dynamic-relative-time="{{ item.ts }}"
+    ></div>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
