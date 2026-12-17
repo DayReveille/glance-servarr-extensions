@@ -1,6 +1,6 @@
 # Glance Servarr Extensions
 
-Lightweight, self-hosted [Glance](https://github.com/glanceapp/glance) dashboard extensions built with **FastAPI**, **httpx**, and **Jinja2**.
+Lightweight, self-hosted [Glance](https://github.com/glanceapp/glance) dashboard extensions for Servarr applications such as Sonarr, Radarr and Gluetun.
 
 ## Available Widgets
 
@@ -70,6 +70,8 @@ At least one service (Sonarr or Radarr) must be configured:
 | `title` | `Upcoming Releases` | Widget title sent via the `Widget-Title` header. |
 | `days` | `30` | Number of future days to fetch (`1`–`365`). |
 | `height` | `45` | Max scrollable height of the widget in `rem` (min `15`). |
+| `sonarr-include-unmonitored` | `false` | Include unmonitored media for Sonarr. |
+| `radarr-include-unmonitored` | `false` | Include unmonitored media for Radarr. |
 
 ---
 
@@ -86,8 +88,8 @@ At least one service (Sonarr or Radarr) must be configured:
     X-Gluetun-Browser-Url: /gluetun-api
   parameters:
     title: Gluetun
-    enableControlButton: true
-    enableCountrySelection: true
+    enable-control-button: true
+    enable-country-selection: true
 ```
 
 #### Headers
@@ -103,8 +105,8 @@ At least one service (Sonarr or Radarr) must be configured:
 | Parameter | Default | Description |
 | :--- | :--- | :--- |
 | `title` | `Gluetun` | Widget title sent via the `Widget-Title` header. |
-| `enableControlButton` | `false` | Show the Start/Stop VPN toggle button. |
-| `enableCountrySelection` | `false` | Show the collapsible multi-select country dropdown. Requires mounting Gluetun's servers directory to `/app/gluetun_config/servers`. |
+| `enable-control-button` | `false` | Show the Start/Stop VPN toggle button. |
+| `enable-country-selection` | `false` | Show the collapsible multi-select country dropdown. Requires mounting Gluetun's servers directory to `/app/gluetun_config/servers`. |
 
 #### Same-Origin Reverse Proxy for Gluetun (Traefik Example)
 

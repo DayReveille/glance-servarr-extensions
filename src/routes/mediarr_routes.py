@@ -44,6 +44,12 @@ async def get_upcoming(
     height: Annotated[
         int, FastAPIQuery(ge=15, description="Widget height in rem")
     ] = 45,
+    sonarr_include_unmonitored: Annotated[
+        bool, FastAPIQuery(alias="sonarr-include-unmonitored")
+    ] = False,
+    radarr_include_unmonitored: Annotated[
+        bool, FastAPIQuery(alias="radarr-include-unmonitored")
+    ] = False,
     x_sonarr_url: Annotated[str | None, Header()] = None,
     x_sonarr_api_key: Annotated[str | None, Header()] = None,
     x_radarr_url: Annotated[str | None, Header()] = None,
@@ -77,7 +83,7 @@ async def get_upcoming(
             params={
                 "start": start,
                 "end": end,
-                "unmonitored": "true",
+                "unmonitored": f"{sonarr_include_unmonitored}",
                 "includeSeries": "true",
             },
             headers={"X-Api-Key": x_sonarr_api_key},
@@ -86,7 +92,11 @@ async def get_upcoming(
         else _noop(),
         client.get(
             f"{x_radarr_url.rstrip('/')}/api/v3/calendar",
-            params={"start": start, "end": end, "unmonitored": "true"},
+            params={
+                "start": start,
+                "end": end,
+                "unmonitored": f"{radarr_include_unmonitored}",
+            },
             headers={"X-Api-Key": x_radarr_api_key},
         )
         if x_radarr_url and x_radarr_api_key

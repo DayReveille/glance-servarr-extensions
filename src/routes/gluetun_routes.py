@@ -35,10 +35,10 @@ async def get_widget(
     client: GluetunClientDep,
     title: Annotated[str, FastAPIQuery()] = "Gluetun",
     enable_control_button: Annotated[
-        bool, FastAPIQuery(alias="enableControlButton")
+        bool, FastAPIQuery(alias="enable-control-button")
     ] = False,
     enable_country_selection: Annotated[
-        bool, FastAPIQuery(alias="enableCountrySelection")
+        bool, FastAPIQuery(alias="enable-country-selection")
     ] = False,
     x_gluetun_url: Annotated[str | None, Header()] = None,
     x_gluetun_browser_url: Annotated[str | None, Header()] = None,
