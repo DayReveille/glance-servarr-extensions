@@ -1,7 +1,7 @@
 [project]
-name = "glance-extensions"
+name = "glance-servarr-extensions"
 version = "0.1.0"
-description = "Add your description here"
+description = "Extension for Glance providing Gluetun and Mediarr widgets"
 readme = "README.md"
 requires-python = ">=3.15"
 dependencies = [
@@ -10,11 +10,11 @@ dependencies = [
 ]
 
 [project.scripts]
-glance-extensions = "glance_extensions:main"
+glance-extensions = "glance_servarr_extensions:main"
 
 [build-system]
 requires = ["uv_build>=0.13.8,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.fastapi]
-entrypoint = "src.glance_extensions.main:app"
+entrypoint = "src.glance_servarr_extensions.main:app"

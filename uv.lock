@@ -272,7 +272,7 @@ wheels = [
 ]
 
 [[package]]
-name = "glance-extensions"
+name = "glance-servarr-extensions"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
